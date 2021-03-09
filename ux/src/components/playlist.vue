@@ -117,6 +117,7 @@ export default {
           this.uploader.done = true;
           this.uploader.timer = window.setTimeout(() => this.uploader.saved = false, 1800);
           this.url = ''
+          this.sync()
         })
     }
   },
