@@ -10,7 +10,11 @@
       <h1>Add a new track, from YouTube</h1>
       <form @submit.prevent="upload()">
         <input type="text" v-model="url" placeholder="Enter a YouTube URL here..." />
-        <button>&plus;</button>
+        <button :class="{uploading, uploaded}">
+          <template v-if="uploading">...</template>
+          <template v-else-if="uploaded">👍</template>
+          <template v-else>&plus;</template>
+        </button>
       </form>
     </section>
     <section class="current">
@@ -24,7 +28,7 @@
       </ul>
       <button @click="save()" :class="{saving, saved}">
         <template v-if="saving">Saving...</template>
-        <template v-if="saved">Saved!</template>
+        <template v-else-if="saved">Saved!</template>
         <template v-else>Save Changes</template>
       </button>
     </section>
@@ -40,11 +44,33 @@ export default {
   data() {
     return {
       url:    '',
-      timer:  null,
-      saving: false,
-      saved:  false,
+      saver: {
+        timer:    null,
+        inflight: false,
+        done:     false,
+      },
+      uploader: {
+        timer:    null,
+        inflight: false,
+        done:     false,
+      },
+
       songs: [],
     }
+  },
+  computed: {
+    saving() {
+      return this.saver.inflight;
+    },
+    saved() {
+      return this.saver.done;
+    },
+    uploading() {
+      return this.uploader.inflight;
+    },
+    uploaded() {
+      return this.uploader.done;
+    },
   },
   methods: {
     pretty(file) {
@@ -58,11 +84,12 @@ export default {
     },
 
     dirty() {
-      this.saved = false
-      window.clearTimeout(this.timer)
+      this.saver.saved = false
+      window.clearTimeout(this.saver.timer)
     },
 
     save() {
+      this.saver.inflight = true;
       fetch('/playlist', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -70,21 +97,27 @@ export default {
       })
         .then(r => r.json())
         .then(() => {
-          this.saving = false;
-          this.saved = true;
-          this.timer = window.setTimeout(() => this.saved = false, 1800);
+          this.saver.inflight = false;
+          this.saver.done = true;
+          this.saver.timer = window.setTimeout(() => this.saver.saved = false, 1800);
           this.sync()
         })
     },
 
     upload() {
+      this.uploader.inflight = true;
       fetch('/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: this.url }),
       })
         .then(r => r.json())
-        .then(() => this.url = '')
+        .then(() => {
+          this.uploader.inflight = false;
+          this.uploader.done = true;
+          this.uploader.timer = window.setTimeout(() => this.uploader.saved = false, 1800);
+          this.url = ''
+        })
     }
   },
   mounted() {
