@@ -74,7 +74,7 @@ export default {
   },
   methods: {
     pretty(file) {
-      return file.replace(/^\/radio\//, '').replace(/-*-[A-Za-z0-9]+\..*?\.opus/, '')
+      return file.replace(/^\/radio\//, '').replace(/-*-[A-Za-z0-9_]+\..*?\.opus/, '')
     },
 
     sync() {
