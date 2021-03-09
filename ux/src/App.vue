@@ -1,6 +1,7 @@
 <template>
   <div id="wrap"><div id="app">
-    <playlist :stream="stream" />
+    <h1 v-if="!stream">Tuning in, please stand by...</h1>
+    <playlist v-else :stream="stream" :name="config.station" />
   </div></div>
 </template>
 
@@ -10,10 +11,34 @@ import playlist from './components/playlist.vue'
 export default {
   name: 'App',
   components: {playlist},
+  data() {
+    return {
+      config: {
+        station: null,
+        stream:  null,
+      },
+    }
+  },
   computed: {
     stream() {
-      return `${document.location.protocol}//${document.location.hostname}:8000/pirate-radio.opus`
+      if (!this.config.stream) {
+        return null
+      }
+      return this.config.stream.replace('{host}', document.location.hostname)
     }
+  },
+  methods: {
+    sync() {
+      fetch('/config')
+        .then(r => r.json())
+        .then(config => {
+          this.config.station = config.station
+          this.config.stream  = config.stream
+        })
+    }
+  },
+  mounted() {
+    this.sync()
   }
 }
 </script>

@@ -71,6 +71,26 @@ func main() {
 
 	Playlist := fmt.Sprintf("%s/playlist.m3u", os.Getenv("RADIO_ROOT"))
 
+	http.HandleFunc("/config", func(w http.ResponseWriter, req *http.Request) {
+		var out struct {
+			Station string `json:"station"`
+			Stream string `json:"stream"`
+		}
+
+		out.Station = os.Getenv("MIXBOOTH_STATION_NAME")
+		out.Stream = os.Getenv("MIXBOOTH_STREAM")
+
+		b, err := json.Marshal(out)
+		if err != nil {
+			log.Errorf("unable to marshal json response to GET /config: %s", err)
+			w.WriteHeader(500)
+			fmt.Fprintf(w, `{"error":"internal error"}`)
+			return
+		}
+		w.WriteHeader(200)
+		w.Write(b)
+	})
+
 	http.HandleFunc("/playlist", func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 

@@ -1,6 +1,10 @@
 module.exports = {
   devServer: {
     proxy: {
+      '/config': {
+        target: 'http://localhost:5000',
+        changeOrigin: true
+      },
       '/playlist': {
         target: 'http://localhost:5000',
         changeOrigin: true
