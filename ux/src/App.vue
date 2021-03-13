@@ -1,7 +1,7 @@
 <template>
   <div id="wrap"><div id="app">
     <h1 v-if="!stream">Tuning in, please stand by...</h1>
-    <playlist v-else :stream="stream" :name="config.station" />
+    <playlist v-else :stream="stream" :mime="mime" :name="config.station" />
   </div></div>
 </template>
 
@@ -16,6 +16,7 @@ export default {
       config: {
         station: null,
         stream:  null,
+        mime:    null,
       },
     }
   },
@@ -34,6 +35,7 @@ export default {
         .then(config => {
           this.config.station = config.station
           this.config.stream  = config.stream
+          this.config.mime    = config.mime
         })
     }
   },

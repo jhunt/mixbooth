@@ -74,11 +74,13 @@ func main() {
 	http.HandleFunc("/config", func(w http.ResponseWriter, req *http.Request) {
 		var out struct {
 			Station string `json:"station"`
-			Stream string `json:"stream"`
+			Stream  string `json:"stream"`
+			Mime    string `json:"mime"`
 		}
 
 		out.Station = os.Getenv("MIXBOOTH_STATION_NAME")
 		out.Stream = os.Getenv("MIXBOOTH_STREAM")
+		out.Mime = os.Getenv("MIXBOOTH_MIME")
 
 		b, err := json.Marshal(out)
 		if err != nil {

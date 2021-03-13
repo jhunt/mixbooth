@@ -3,7 +3,7 @@
     <section class="play">
       <h1>Listen to {{ name }}</h1>
       <audio xmlns="http://www.w3.org/1999/xhtml" controls="controls" preload="none" style="width: 100%;">
-        <source type="application/ogg" :src="stream">
+        <source :type="mime" :src="stream">
       </audio>
     </section>
     <section class="add">
@@ -40,6 +40,7 @@ export default {
   props: {
     name:   String,
     stream: String,
+    mime:   String,
   },
   data() {
     return {
