@@ -3,7 +3,7 @@ services:
   icecast2:
     image: filefrog/icecast2:latest
     ports:
-      - '8000:8000'
+      - '9172:8000'
     environment:
       ICECAST2_PASSWORD: oogabooga-pirate-radio000
 
@@ -25,8 +25,13 @@ services:
     image: filefrog/mixbooth:latest
     environment:
       RADIO_ROOT: /radio
+      MIXBOOTH_STATION_NAME: Pirate Radio
+      MIXBOOTH_STREAM:       '//{host}:9172/pirate-radio.opus'
+      MIXBOOTH_MIME:         'application/ogg'
+      # todo: write a blog post about this
+      MIXBOOTH_SREAM:       '//{host}:9172/pirate-radio.opus'
     ports:
-      - 5000:5000
+      - 4555:5000
 
     volumes:
       - $PWD/radio:/radio
